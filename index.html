@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>薩提爾跨世代溝通風格測驗</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto+Sans+TC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* 針對 iPhone 殘影與高亮的深度優化 */
+        .no-tap {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 隱藏滾動條 */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-violet-50 min-h-screen">
+
+    <div id="app" class="max-w-xl mx-auto py-8 px-4 flex flex-col items-center">
+        <!-- 內容將由 JavaScript 動態渲染 -->
+    </div>
+
+    <script>
+        // --- 1. 測驗資料定義 ---
+        const questions = [
+            { id: 1, category: "面對衝突與指責", question: "當主管當眾指出你的報告有誤時，你的第一反應是？", options: [{ text: "趕快道歉：「對不起，都是我的錯，我馬上改！」", type: "A" }, { text: "反駁：「這是因為對方的數據給太晚，不是我的問題。」", type: "B" }, { text: "冷靜分析：「根據原始資料，這部分的誤差率在合理範圍內。」", type: "C" }, { text: "尷尬笑笑，或者轉移話題問大家要不要喝咖啡。", type: "D" }] },
+            { id: 2, category: "面對衝突與指責", question: "與長輩溝通時被對方誤解，你通常會？", options: [{ text: "算了，只要他不生氣，被誤解也沒關係。", type: "A" }, { text: "覺得被冒犯，語氣開始變得強硬或不耐煩。", type: "B" }, { text: "開始列舉事實與證據，試圖客觀地說明真相。", type: "C" }, { text: "講個笑話或滑手機，假裝沒聽到這件事。", type: "D" }] },
+            { id: 3, category: "面對衝突與指責", question: "當團隊合作進度落後，大家都在找原因時：", options: [{ text: "擔心大家心情不好，主動承擔起不屬於自己的工作。", type: "A" }, { text: "直接點名某位夥伴：「就是因為你動作太慢才拖累大家。」", type: "B" }, { text: "提出進度表與數據，討論任務分配的邏輯問題。", type: "C" }, { text: "隨口說句：「反正最後一定做得完啦，緊張什麼？」", type: "D" }] },
+            { id: 4, category: "表達需求與拒絕", question: "當你需要求助，卻怕給別人添麻煩時：", options: [{ text: "說話變得很客氣，甚至有點卑微：「真的很抱歉打擾你...」", type: "A" }, { text: "用要求的口吻：「你現在有空吧？這件事你應該幫我一下。」", type: "B" }, { text: "專業地陳述：「目前的狀況需要額外人力，這符合合作規範。」", type: "C" }, { text: "繞圈子說話，講了半天對方還是不知道你要幫什麼忙。", type: "D" }] },
+            { id: 5, category: "表達需求與拒絕", question: "面對不合理的加班或額外要求，你通常：", options: [{ text: "雖然心裡情願，但還是點頭答應：「好的，沒問題。」", type: "A" }, { text: "直接臭臉或大聲說：「為什麼總是我？這不公平！」", type: "B" }, { text: "說理：「根據合約與勞基法，這不在我的職責範圍內。」", type: "C" }, { text: "裝忙、假裝沒看到訊息，或回一個無關緊要的人格測驗連結。", type: "D" }] },
+            { id: 6, category: "表達需求與拒絕", question: "當別人的意見跟你完全相反，而你很在乎這件事時：", options: [{ text: "選擇沉默或附和對方，心裡卻很委屈。", type: "A" }, { text: "強勢說服對方，認為對方的想法太幼稚或不專業。", type: "B" }, { text: "避開情緒，試圖用理論框架來證明自己是對的。", type: "C" }, { text: "乾脆放棄討論，聊聊最近哪家餐廳比較好吃。", type: "D" }] },
+            { id: 7, category: "溝通中的細節", question: "你在溝通時最常出現的身體語言是？", options: [{ text: "點頭如搗蒜、身體略微前傾，甚至有點卑躬屈膝。", type: "A" }, { text: "手指指著別人、雙手叉腰，或眉頭深鎖。", type: "B" }, { text: "身體僵硬、表情較少、雙手交叉在胸前。", type: "C" }, { text: "身體動來動去、眼神飄移，坐立難安。", type: "D" }] },
+            { id: 8, category: "溝通中的細節", question: "你最常對自己說的心底話是？", options: [{ text: "「只要大家都喜歡我、不生氣，我就心滿意足了。」", type: "A" }, { text: "「我不強硬一點，別人都會把我當塑膠。」", type: "B" }, { text: "「情緒是無用的，只有邏輯與事實才能解決問題。」", type: "C" }, { text: "「世界太嚴肅了，放輕鬆點不好嗎？」", type: "D" }] },
+            { id: 9, category: "溝通中的細節", question: "當氣氛變得很僵持、很尷尬時：", options: [{ text: "你會主動道歉或試圖緩和氣氛，即使不是你的錯。", type: "A" }, { text: "你會覺得更火大，想趕快分出勝負。", type: "B" }, { text: "你會分析為什麼氣氛會僵持，尋找結構性原因。", type: "C" }, { text: "你會講冷笑話、東張西望，找機會溜走。", type: "D" }] },
+            { id: 10, category: "社交壓力", question: "在跨世代會議中，長輩提出一個過時的策略時：", options: [{ text: "微笑點頭，心裡想著等一下自己偷偷改掉。", type: "A" }, { text: "直接打斷：「這做法太老舊了，現在沒人這樣做。」", type: "B" }, { text: "分析現狀：「根據去年的市場數據，新策略的轉化率高出 20%。」", type: "C" }, { text: "開始玩筆、看窗外，假裝沒聽清楚內容。", type: "D" }] },
+            { id: 11, category: "社交壓力", question: "被長輩詢問隱私問題（如薪水、感情）時：", options: [{ text: "尷尬但老實回答，心裡覺得壓力很大。", type: "A" }, { text: "冷冷地回：「這好像跟您沒關係吧？」", type: "B" }, { text: "官方回應：「這屬於個人隱私範疇，我偏向保留討論空間。」", type: "C" }, { text: "「喔！對了，您看那邊那朵雲像不像貓？」", type: "D" }] },
+            { id: 12, category: "社交壓力", question: "當你發出的通訊軟體訊息被主管已讀不回時：", options: [{ text: "瘋狂反省：「我是入是我說錯話了？他是不是在生氣？」", type: "A" }, { text: "覺得很不爽，心裡抱怨：「連個貼圖都不回，真沒禮貌。」", type: "B" }, { text: "告訴自己：「已讀代表他收到了，沒回可能有其他優先事項。」", type: "C" }, { text: "直接把視窗關掉，去刷抖音或Threads。", type: "D" }] },
+            { id: 13, category: "決策與責任", question: "在討論中需要有人下決定時，你通常：", options: [{ text: "看大家臉色：「我都好，看大家的意見。」", type: "A" }, { text: "強勢決定：「就聽我的，出問題我扛。」", type: "B" }, { text: "提議：「我們列出優缺點清單，由最高權重項決定。」", type: "C" }, { text: "縮在角落，希望不要有人點到名問我意見。", type: "D" }] },
+            { id: 14, category: "決策與責任", question: "當你犯錯導致團隊損失時：", options: [{ text: "不停道歉並承諾會做所有雜事來補償大家。", type: "A" }, { text: "尋找其他變因：「這不完全是我的錯，系統也有問題。」", type: "B" }, { text: "製作檢討報告，詳細分析錯誤路徑與預防措施。", type: "C" }, { text: "哈哈大笑：「人非聖賢嘛，我們去吃頓大餐壓壓驚？」", type: "D" }] },
+            { id: 15, category: "決策與責任", question: "面對不同世代的價值觀衝突（如：工作生活平衡）：", options: [{ text: "嘴巴說好，心裡默默不滿但依然照做。", type: "A" }, { text: "大聲爭論：「時代不同了，你們那套已經過時了！」", type: "B" }, { text: "理性交流：「各研究顯示，適度休息能提升工作產出品質。」", type: "C" }, { text: "敷衍了事，反正時間到了我就直接閃人。", type: "D" }] }
+        ];
+
+        const resultData = {
+            A: { title: "討好型 (Placating)", color: "text-violet-500", icon: "message-circle", desc: "你習慣犧牲「自我」來換取關係的和諧。面對跨世代的壓力時，你會不自覺地縮小自己，只為了讓對方滿意或平息怒火。", crossGen: "主管或長輩會覺得你「很聽話」，但同時也可能覺得你「缺乏自信」或「沒有個人觀點」。", quotes: "「我理解您的不滿，我也會反思我的部分，同時我想補充我的觀察...」", practice: "練習在道歉後加上一個「同時」，表達出你的看法，不要讓溝通只剩下單向的承擔。", goldRule: "建立『一致型』的第一步：確認自己的價值。你不需要透過對方的肯定來證明自己。" },
+            B: { title: "指責型 (Blaming)", color: "text-pink-500", icon: "alert-triangle", desc: "你傾向透過強勢來保護脆弱的「自我」。面對壓力時，你的防禦機制是指出他人的錯誤，來減輕自己的不安全感。", crossGen: "長輩常覺得你「不懂事、太傲慢」或「只會抱怨」。這種姿態極易關閉跨世代對話的大門。", quotes: "「我感到有些挫折，因為我期待的合作方式是...您覺得我們可以怎麼調整？」", practice: "練習使用『我開頭』的句子。描述你的感受與需求，而非評價對方的對錯。", goldRule: "建立『一致型』的第一步：放下權力鬥爭。溝通不是為了分勝負，而是為了解決問題。" },
+            C: { title: "超理智型 (Super-reasonable)", color: "text-indigo-500", icon: "cpu", desc: "你切斷了情感連結，躲在邏輯與數據的堡壘裡。你覺得情緒是麻煩且危險的，所以你選擇成為「溝通機器人」。", crossGen: "跨世代溝通中，『人情味』是信任的基石。主管可能覺得你「冷酷、難交心」甚至是在「用專業霸凌」。", quotes: "「我看到數據的趨勢是如此，同時我也感受到團隊目前的壓力很大...」", practice: "嘗試在對話中加入一些感性詞彙。當對方有情緒時，先「接住情緒」再「談邏輯」。", goldRule: "建立『一致型』的第一步：承認情緒的存在。邏輯能解決問題，但情感能凝聚人心。" },
+            D: { title: "打岔型 (Irrelevant)", color: "text-purple-400", icon: "ghost", desc: "面對壓力時，你選擇不戰也不逃，而是「消失」。你透過搞笑、沈默或轉移話題，讓溝通的核心焦點模糊不清。", crossGen: "長輩會對你產生強烈的不信任感，覺得你「不負責、不嚴肅」，重要任務不敢放心交給你。", quotes: "「這件事確實讓我有點不自在，但我想我們還是需要正視剛剛談到的進度問題...」", practice: "練習『停在當下』。當感受到尷尬時，深呼吸三次，試著直視對方的眼睛，不要轉移話題。", goldRule: "建立『一致型』的第一步：學習承載尷尬。真實的連結往往發生在最真實的對話之後。" }
+        };
+
+        // --- 2. 應用程式狀態 ---
+        let state = {
+            step: 'landing',
+            currentQuestion: 0,
+            answers: []
+        };
+
+        const appContainer = document.getElementById('app');
+
+        // --- 3. 核心邏輯函數 ---
+        
+        function render() {
+            // 每次渲染前強制銷毀舊內容，徹底防止殘影
+            appContainer.innerHTML = '';
+            
+            if (state.step === 'landing') {
+                renderLanding();
+            } else if (state.step === 'quiz') {
+                renderQuiz();
+            } else if (state.step === 'result') {
+                renderResult();
+            }
+            
+            // 初始化圖示
+            lucide.createIcons();
+            window.scrollTo(0, 0);
+        }
+
+        function handleAnswer(type) {
+            // 物理性清除所有焦點狀態
+            if (document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur();
+            }
+
+            state.answers.push(type);
+
+            // 觸發「物理銷毀」過渡，iPhone 防殘影關鍵
+            appContainer.innerHTML = `
+                <div class="flex-1 flex flex-col items-center justify-center min-h-[400px]">
+                    <div class="w-10 h-10 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin"></div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                if (state.currentQuestion < questions.length - 1) {
+                    state.currentQuestion++;
+                    render();
+                } else {
+                    state.step = 'result';
+                    render();
+                }
+            }, 80); // 80ms 清空緩存
+        }
+
+        function resetQuiz() {
+            state = { step: 'landing', currentQuestion: 0, answers: [] };
+            render();
+        }
+
+        // --- 4. UI 渲染組件 ---
+
+        function renderLanding() {
+            appContainer.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-violet-100 p-10 text-center space-y-8 animate-in fade-in">
+                    <div class="bg-gradient-to-br from-violet-600 to-indigo-700 w-24 h-24 rounded-3xl flex items-center justify-center mx-auto shadow-xl rotate-3">
+                        <i data-lucide="users" class="text-white w-12 h-12"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-black text-slate-800 mb-4 tracking-tight">薩提爾跨世代溝通測驗</h1>
+                        <p class="text-slate-500 leading-relaxed text-lg">
+                            覺察你在面對主管或長輩壓力時的「生存姿態」。<br>
+                            <span class="text-violet-600 font-bold">碩士班專屬版：結合雷達圖數據分析。</span>
+                        </p>
+                    </div>
+                    <button onclick="state.step='quiz'; render();" class="w-full py-5 bg-violet-700 text-white rounded-2xl font-bold flex items-center justify-center gap-3 shadow-lg active:scale-95 active:bg-violet-800 transition-all no-tap">
+                        開啟壓力模擬 <i data-lucide="chevron-right"></i>
+                    </button>
+                    <p class="text-[10px] font-bold text-violet-400 uppercase tracking-widest">Master's Curriculum Edition</p>
+                </div>
+            `;
+        }
+
+        function renderQuiz() {
+            const q = questions[state.currentQuestion];
+            const progress = ((state.currentQuestion + 1) / questions.length) * 100;
+            
+            appContainer.innerHTML = `
+                <div class="w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-violet-100 p-8 fade-in">
+                    <div class="flex justify-between items-center mb-8">
+                        <span class="text-xs font-bold text-violet-600 uppercase tracking-widest bg-violet-50 px-4 py-1.5 rounded-full border border-violet-100">
+                            ${q.category}
+                        </span>
+                        <span class="text-slate-400 text-sm font-mono bg-slate-50 px-3 py-1 rounded-lg">
+                            Q${state.currentQuestion + 1} / ${questions.length}
+                        </span>
+                    </div>
+                    
+                    <div class="w-full bg-slate-100 h-2 rounded-full mb-10 overflow-hidden">
+                        <div class="bg-gradient-to-r from-violet-500 to-indigo-600 h-full transition-all duration-300" style="width: ${progress}%"></div>
+                    </div>
+
+                    <h2 class="text-2xl font-bold text-slate-800 mb-10 leading-snug">${q.question}</h2>
+
+                    <div class="space-y-4">
+                        ${q.options.map((opt, idx) => `
+                            <button onclick="handleAnswer('${opt.type}')" 
+                                class="w-full p-5 text-left border-2 border-slate-50 bg-slate-50/50 rounded-2xl active:bg-violet-600 active:text-white transition-all flex items-start gap-4 outline-none no-tap shadow-sm">
+                                <span class="w-9 h-9 rounded-xl bg-white shadow-sm border border-slate-100 flex items-center justify-center text-sm font-black shrink-0 text-violet-700">
+                                    ${String.fromCharCode(65 + idx)}
+                                </span>
+                                <span class="font-semibold leading-relaxed pt-1">${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResult() {
+            const counts = state.answers.reduce((acc, type) => { acc[type]++; return acc; }, { A: 0, B: 0, C: 0, D: 0 });
+            const dominantType = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+            const final = resultData[dominantType];
+
+            appContainer.innerHTML = `
+                <div class="w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-violet-100 fade-in">
+                    <!-- 標頭 -->
+                    <div class="p-10 pb-6 text-center border-b border-violet-50 bg-gradient-to-b from-violet-50/50 to-white">
+                        <div class="mx-auto flex justify-center mb-4 scale-110 ${final.color}">
+                            <i data-lucide="${final.icon}" class="w-14 h-14"></i>
+                        </div>
+                        <h1 class="text-4xl font-black text-slate-900 mb-1">${final.title}</h1>
+                        <p class="text-slate-400 text-sm font-medium mb-4 tracking-widest uppercase">Satir Stress Profile</p>
+                        
+                        <div class="flex items-center justify-center gap-2 text-violet-700 font-bold mb-2">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5"></i> 溝通姿態得分分佈
+                        </div>
+                        <div id="radar-container"></div>
+                    </div>
+
+                    <!-- 建議內容 -->
+                    <div class="p-8 space-y-8 bg-white text-sm">
+                        <section class="space-y-3">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2 px-1">
+                                <i data-lucide="user" class="text-violet-600 w-5 h-5"></i> 特質剖析
+                            </h3>
+                            <div class="bg-violet-50/30 p-6 rounded-3xl border border-violet-100 text-slate-700 leading-relaxed">
+                                ${final.desc}
+                            </div>
+                        </section>
+
+                        <section class="space-y-3">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2 px-1">
+                                <i data-lucide="globe" class="text-indigo-600 w-5 h-5"></i> 跨世代溝通觀點 (面對長輩)
+                            </h3>
+                            <div class="bg-indigo-50/30 p-6 rounded-3xl border border-indigo-100 text-indigo-900 leading-relaxed">
+                                ${final.crossGen}
+                            </div>
+                        </section>
+
+                        <section class="space-y-3">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2 px-1">
+                                <i data-lucide="message-square-quote" class="text-violet-500 w-5 h-5"></i> 推薦練習金句
+                            </h3>
+                            <div class="bg-gradient-to-br from-violet-600 to-indigo-700 p-6 rounded-3xl italic font-medium text-white shadow-lg leading-relaxed">
+                                "${final.quotes}"
+                            </div>
+                        </section>
+
+                        <div class="grid grid-cols-1 gap-4">
+                            <div class="bg-slate-900 text-white p-6 rounded-3xl shadow-xl">
+                                <h4 class="flex items-center gap-2 font-black text-violet-400 mb-3 text-xs uppercase tracking-widest">
+                                    <i data-lucide="lightbulb" class="w-4 h-4"></i> 具體練習
+                                </h4>
+                                <p class="leading-relaxed opacity-90">${final.practice}</p>
+                            </div>
+                            <div class="bg-violet-600 text-white p-6 rounded-3xl shadow-xl">
+                                <h4 class="flex items-center gap-2 font-black text-white/70 mb-3 text-xs uppercase tracking-widest">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-white"></i> 邁向一致型
+                                </h4>
+                                <p class="leading-relaxed opacity-90">${final.goldRule}</p>
+                            </div>
+                        </div>
+
+                        <button onclick="resetQuiz()" class="w-full py-5 bg-white border-2 border-violet-200 text-violet-700 rounded-2xl font-bold flex items-center justify-center gap-3 shadow-sm active:bg-violet-50 no-tap">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i> 重新分析我的姿態
+                        </button>
+                    </div>
+
+                    <footer class="p-8 bg-slate-50 text-center border-t border-slate-100">
+                        <p class="text-slate-400 text-[10px] leading-relaxed uppercase tracking-[0.2em] font-bold">
+                            Developed for Master's Curriculum • Cross-Generation Communication
+                        </p>
+                    </footer>
+                </div>
+            `;
+            
+            // 延遲繪製雷達圖，確保容器已就緒
+            setTimeout(() => drawRadarChart(counts), 10);
+        }
+
+        // --- 5. 雷達圖繪製 (SVG 版) ---
+
+        function drawRadarChart(data) {
+            const size = 260;
+            const center = size / 2;
+            const maxVal = Math.max(...Object.values(data), 5);
+            const radius = 80;
+
+            const pts = [
+                { x: center, y: center - (data.A / maxVal) * radius },
+                { x: center + (data.B / maxVal) * radius, y: center },
+                { x: center, y: center + (data.C / maxVal) * radius },
+                { x: center - (data.D / maxVal) * radius, y: center }
+            ];
+
+            const polygonPath = pts.map(p => `${p.x},${p.y}`).join(" ");
+
+            const svg = `
+                <div class="flex justify-center my-4 bg-white rounded-3xl p-4 shadow-inner border border-slate-50">
+                    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+                        <!-- 背景圓圈 -->
+                        ${[0.2, 0.4, 0.6, 0.8, 1].map(r => `
+                            <circle cx="${center}" cy="${center}" r="${radius * r}" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                        `).join('')}
+                        <!-- 軸線 -->
+                        <line x1="${center}" y1="${center - radius}" x2="${center}" y2="${center + radius}" stroke="#e2e8f0" />
+                        <line x1="${center - radius}" y1="${center}" x2="${center + radius}" y2="${center}" stroke="#e2e8f0" />
+                        <!-- 多邊形區域 -->
+                        <polygon points="${polygonPath}" fill="rgba(109, 40, 217, 0.25)" stroke="#6d28d9" stroke-width="3" stroke-linejoin="round" />
+                        <!-- 標籤 -->
+                        <text x="${center}" y="${center - radius - 15}" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">討好</text>
+                        <text x="${center + radius + 15}" y="${center + 5}" text-anchor="start" font-size="12" font-weight="bold" fill="#475569">指責</text>
+                        <text x="${center}" y="${center + radius + 25}" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">超理智</text>
+                        <text x="${center - radius - 15}" y="${center + 5}" text-anchor="end" font-size="12" font-weight="bold" fill="#475569">打岔</text>
+                    </svg>
+                </div>
+            `;
+            document.getElementById('radar-container').innerHTML = svg;
+        }
+
+        // --- 6. 啟動應用 ---
+        window.onload = render;
+
+    </script>
+</body>
+</html>
